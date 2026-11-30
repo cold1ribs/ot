@@ -449,3 +449,82 @@ include 'header.php';
 <?php include 'footer.php'; ?>
 
 
+профайле 
+
+
+<?php
+require_once 'config.php';
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$database = new Database();
+$db = $database->getConnection();
+
+// Получаем информацию о клиенте из таблицы clients
+$user_query = "SELECT * FROM clients WHERE id_client = :user_id";
+$user_stmt = $db->prepare($user_query);
+$user_stmt->bindParam(':user_id', $_SESSION['user_id']);
+$user_stmt->execute();
+$user = $user_stmt->fetch(PDO::FETCH_ASSOC);
+
+// Получаем историю заказов клиента из таблиц orders, doll_types и masters
+$orders_query = "SELECT o.*, d.type_name, d.work_cost, m.full_name AS master_name
+                 FROM orders o
+                 LEFT JOIN doll_types d ON o.id_doll_type = d.id_doll_type
+                 LEFT JOIN masters m ON o.id_master = m.id_master
+                 WHERE o.id_client = :user_id
+                 ORDER BY o.order_datetime DESC";
+$orders_stmt = $db->prepare($orders_query);
+$orders_stmt->bindParam(':user_id', $_SESSION['user_id']);
+$orders_stmt->execute();
+?>
+
+<?php include 'header.php'; ?>
+
+<h1>Личный кабинет</h1>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-top: 1.5rem;">
+    <div>
+        <div class="product-card">
+            <h2>Профиль клиента</h2>
+            <p><strong>ФИО:</strong> <?php echo htmlspecialchars($user['full_name']); ?></p>
+            <p><strong>Email:</strong> <?php echo htmlspecialchars($user['email']); ?></p>
+            <p><strong>Телефон:</strong> <?php echo htmlspecialchars($user['phone']); ?></p>
+
+            <div style="margin-top: 1.5rem;">
+                <a href="logout.php" class="btn btn-danger">Выйти из аккаунта</a>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="product-card">
+            <h2>История заказов</h2>
+
+            <?php if ($orders_stmt->rowCount() > 0): ?>
+                <?php while ($order = $orders_stmt->fetch(PDO::FETCH_ASSOC)): ?>
+                    <div style="border: 1.5px solid #ffd1df; background: #fffafb; padding: 1rem; margin-bottom: 1rem; border-radius: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <strong style="color: #c44569;">Заказ #<?php echo $order['id_order']; ?> — <?php echo htmlspecialchars($order['type_name']); ?></strong>
+                            <span style="background: #f78fb3; color: #4a2c3a; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: bold;">
+                                <?php echo $order['completion_date'] ? 'Выполнен' : 'В работе'; ?>
+                            </span>
+                        </div>
+                        <p><strong>Мастер:</strong> <?php echo htmlspecialchars($order['master_name']); ?></p>
+                        <p><strong>Стоимость работы:</strong> <?php echo number_format($order['work_cost'], 0, ',', ' '); ?> руб.</p>
+                        <p><strong>Дата оформления:</strong> <?php echo date('d.m.Y H:i', strtotime($order['order_datetime'])); ?></p>
+                        <a href="product.php?id=<?php echo $order['id_doll_type']; ?>" class="btn" style="margin-top: 0.6rem; padding: 6px 14px; font-size: 0.85rem;">О модели куклы</a>
+                    </div>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <p>У вас еще нет оформленных заказов.</p>
+                <a href="catalog.php" class="btn">Перейти в каталог кукол</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php include 'footer.php'; ?>
