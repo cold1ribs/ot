@@ -304,5 +304,48 @@ function filterDolls(complexity) {
 
 <?php include 'footer.php'; ?>
 
+пр
+
+<?php
+require_once 'config.php';
+
+// Проверка авторизации пользователя
+if (!isset($_SESSION['user_id'])) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        echo 'need_login';
+        exit;
+    } else {
+        header("Location: login.php");
+        exit;
+    }
+}
+
+// Получаем ID куклы (поддерживает и POST из методички, и переход по ссылке GET)
+$id_doll_type = intval($_POST['id_doll_type'] ?? $_POST['product_id'] ?? $_GET['id'] ?? 0);
+
+if ($id_doll_type > 0) {
+    // Инициализация корзины в сессии
+    if (!isset($_SESSION['cart'])) {
+        $_SESSION['cart'] = [];
+    }
+
+    // Добавление куклы в корзину (увеличиваем количество, если уже есть)
+    if (isset($_SESSION['cart'][$id_doll_type])) {
+        $_SESSION['cart'][$id_doll_type]++;
+    } else {
+        $_SESSION['cart'][$id_doll_type] = 1;
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        echo 'success';
+    } else {
+        header("Location: cart.php");
+    }
+    exit;
+} else {
+    echo 'error';
+}
+?>
+
 
 
