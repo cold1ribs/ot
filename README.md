@@ -347,5 +347,105 @@ if ($id_doll_type > 0) {
 }
 ?>
 
+проии
+
+
+<?php
+require_once 'config.php';
+
+$error = '';
+$success = '';
+
+if ($_POST) {
+    $database = new Database();
+    $db = $database->getConnection();
+
+    $full_name = trim($_POST['full_name']);
+    $phone = trim($_POST['phone']);
+    $email = trim($_POST['email']);
+    $password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
+
+    // Проверка паролей
+    if ($password !== $confirm_password) {
+        $error = 'Пароли не совпадают!';
+    } else {
+        // Проверка существования email в таблице clients
+        $check_query = "SELECT id_client FROM clients WHERE email = :email";
+        $check_stmt = $db->prepare($check_query);
+        $check_stmt->bindParam(':email', $email);
+        $check_stmt->execute();
+
+        if ($check_stmt->rowCount() > 0) {
+            $error = 'Пользователь с таким email уже существует!';
+        } else {
+            // Важно: в phpMyAdmin для таблицы clients поле password должно быть VARCHAR(255)
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+
+            $query = "INSERT INTO clients (full_name, phone, email, password) VALUES (:full_name, :phone, :email, :password)";
+            $stmt = $db->prepare($query);
+            $stmt->bindParam(':full_name', $full_name);
+            $stmt->bindParam(':phone', $phone);
+            $stmt->bindParam(':email', $email);
+            $stmt->bindParam(':password', $hashed_password);
+
+            if ($stmt->execute()) {
+                $success = 'Регистрация успешна! <a href="login.php">Войти</a>';
+            } else {
+                $error = 'Ошибка регистрации! Попробуйте позже.';
+            }
+        }
+    }
+}
+
+include 'header.php';
+?>
+
+<h1 style="text-align: center;">Регистрация</h1>
+
+<?php if ($error): ?>
+    <div class="alert alert-error"><?php echo $error; ?></div>
+<?php endif; ?>
+
+<?php if ($success): ?>
+    <div class="alert alert-success"><?php echo $success; ?></div>
+<?php endif; ?>
+
+<div style="max-width: 500px; margin: 0 auto;">
+    <form method="POST" action="">
+        <div class="form-group">
+            <label for="full_name">ФИО:</label>
+            <input type="text" id="full_name" name="full_name" value="<?php echo $_POST['full_name'] ?? ''; ?>" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Телефон:</label>
+            <input type="text" id="phone" name="phone" value="<?php echo $_POST['phone'] ?? ''; ?>" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="<?php echo $_POST['email'] ?? ''; ?>" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Подтвердите пароль:</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+        </div>
+
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 1rem;">
+        Уже есть аккаунт? <a href="login.php">Войти</a>
+    </p>
+</div>
+
+<?php include 'footer.php'; ?>
 
 
