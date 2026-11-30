@@ -664,4 +664,26 @@ function removeFromCart(dollId) {
 <?php include 'footer.php'; ?>
 
 
+ибдейт 
+
+<?php
+require_once 'config.php';
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_doll_type'])) {
+    $id_doll_type = intval($_POST['id_doll_type']);
+    $quantity = intval($_POST['quantity'] ?? 0);
+
+    if ($quantity <= 0) {
+        unset($_SESSION['cart'][$id_doll_type]);
+    } else {
+        $_SESSION['cart'][$id_doll_type] = $quantity;
+    }
+
+    echo json_encode(['success' => true]);
+    exit;
+}
+
+echo json_encode(['success' => false]);
+?>
 
