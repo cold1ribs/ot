@@ -268,6 +268,41 @@ namespace MasterskayaKukol
     }
 }
 
+<?php require_once 'config.php'; include 'header.php'; ?>
+
+<h1>Каталог кукол и игрушек</h1>
+<p>Выберите модель куклы или отфильтруйте по уровню сложности изготовления.</p>
+
+<div class="form-group" style="max-width: 320px; margin-top: 1.5rem;">
+    <label>Фильтр по сложности изготовления:</label>
+    <select onchange="filterDolls(this.value)">
+        <option value="all">Все уровни сложности</option>
+        <option value="1">Уровень 1</option>
+        <option value="2">Уровень 2</option>
+        <option value="3">Уровень 3</option>
+        <option value="4">Уровень 4</option>
+        <option value="5">Уровень 5</option>
+        <option value="6">Уровень 6</option>
+        <option value="8">Уровень 8</option>
+        <option value="9">Уровень 9</option>
+    </select>
+</div>
+
+<div class="products" id="dolls-list" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 1.5rem;">
+    <?php include 'get_products.php'; ?>
+</div>
+
+<script>
+function filterDolls(complexity) {
+    fetch('get_products.php?complexity=' + complexity)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('dolls-list').innerHTML = html;
+        });
+}
+</script>
+
+<?php include 'footer.php'; ?>
 
 
 
