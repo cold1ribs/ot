@@ -528,3 +528,140 @@ $orders_stmt->execute();
 </div>
 
 <?php include 'footer.php'; ?>
+ карт 
+
+<?php
+require_once 'config.php';
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+// Инициализация корзины в сессии
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Поддержка добавления в корзину через GET-ссылку (?add=ID)
+if (isset($_GET['add'])) {
+    $add_id = intval($_GET['add']);
+    if ($add_id > 0) {
+        $_SESSION['cart'][$add_id] = ($_SESSION['cart'][$add_id] ?? 0) + 1;
+        header('Location: cart.php');
+        exit;
+    }
+}
+?>
+
+<?php include 'header.php'; ?>
+
+<h1>Корзина</h1>
+
+<?php if (empty($_SESSION['cart'])): ?>
+    <div class="product-card" style="text-align: center; padding: 3rem;">
+        <h2>Корзина пуста</h2>
+        <p style="margin: 1rem 0;">Добавьте модели кукол из каталога для оформления заказа</p>
+        <a href="catalog.php" class="btn">Перейти в каталог</a>
+    </div>
+<?php else: ?>
+    <div class="product-card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #ffd1df;">
+                    <th style="text-align: left; padding: 1rem;">Модель куклы</th>
+                    <th style="text-align: center; padding: 1rem;">Стоимость работы</th>
+                    <th style="text-align: center; padding: 1rem;">Количество</th>
+                    <th style="text-align: center; padding: 1rem;">Сумма</th>
+                    <th style="text-align: center; padding: 1rem;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $total = 0;
+                $database = new Database();
+                $db = $database->getConnection();
+
+                foreach ($_SESSION['cart'] as $id_doll_type => $quantity):
+                    $query = "SELECT * FROM doll_types WHERE id_doll_type = :id";
+                    $stmt = $db->prepare($query);
+                    $stmt->bindParam(':id', $id_doll_type);
+                    $stmt->execute();
+                    $doll = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                    if ($doll):
+                        $subtotal = $doll['work_cost'] * $quantity;
+                        $total += $subtotal;
+                ?>
+                <tr style="border-bottom: 1px solid #ffd1df;">
+                    <td style="padding: 1rem;">
+                        <strong><?php echo htmlspecialchars($doll['type_name']); ?></strong>
+                    </td>
+                    <td style="text-align: center; padding: 1rem;">
+                        <?php echo number_format($doll['work_cost'], 0, ',', ' '); ?> руб.
+                    </td>
+                    <td style="text-align: center; padding: 1rem;">
+                        <input type="number" value="<?php echo $quantity; ?>" min="1" max="10"
+                               style="width: 65px; text-align: center; padding: 0.3rem; border: 1.5px solid #f8a5c2; border-radius: 8px;"
+                               onchange="updateQuantity(<?php echo $id_doll_type; ?>, this.value)">
+                    </td>
+                    <td style="text-align: center; padding: 1rem; font-weight: bold; color: #e84393;">
+                        <?php echo number_format($subtotal, 0, ',', ' '); ?> руб.
+                    </td>
+                    <td style="text-align: center; padding: 1rem;">
+                        <button class="btn btn-danger" onclick="removeFromCart(<?php echo $id_doll_type; ?>)">Удалить</button>
+                    </td>
+                </tr>
+                <?php endif; endforeach; ?>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 2rem; text-align: right;">
+            <h2>Итого: <?php echo number_format($total, 0, ',', ' '); ?> руб.</h2>
+            <div style="margin-top: 1rem;">
+                <a href="checkout.php" class="btn" style="font-size: 1.1rem; padding: 0.8rem 2rem;">Оформить заказ</a>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
+<script>
+function updateQuantity(dollId, quantity) {
+    fetch('update_cart.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'id_doll_type=' + dollId + '&quantity=' + quantity
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+
+function removeFromCart(dollId) {
+    if (confirm('Удалить куклу из корзины?')) {
+        fetch('update_cart.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'id_doll_type=' + dollId + '&quantity=0'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+
+<?php include 'footer.php'; ?>
+
+
+
