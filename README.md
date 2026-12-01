@@ -687,3 +687,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_doll_type'])) {
 echo json_encode(['success' => false]);
 ?>
 
+
+надо 
+
+
+
+<?php require_once 'config.php'; include 'header.php'; ?>
+
+<h1>О мастерской кукол «Пандора»</h1>
+
+<div style="background: #ffffff; border: 2px solid #ffd1df; border-radius: 16px; padding: 25px; box-shadow: 0 4px 12px rgba(247, 143, 179, 0.15); margin-top: 1.5rem;">
+    <h2 style="margin-bottom: 10px; font-size: 1.3rem;">Наша история</h2>
+    <p style="margin-bottom: 12px;">
+        Наша мастерская создает уникальные коллекционные, фарфоровые и интерьерные куклы с 2018 года. Всё началось с небольшой семейной студии, где двое художников лепили первые шарнирные модели вручную и шили для них наряды из винтажных тканей.
+    </p>
+    <p style="margin-bottom: 20px;">
+        Сегодня «Пандора» объединяет команду опытных мастеров-кукольников. Каждая кукла изготавливается по индивидуальным эскизам из экологически чистых и сертифицированных материалов: бисквитного фарфора, полимерной глины, натурального льна, хлопка и овечьей шерсти.
+    </p>
+
+    <h2 style="margin-bottom: 10px; font-size: 1.3rem;">Где мы находимся</h2>
+    <p style="margin-bottom: 15px;">
+        <strong>Адрес мастерской и шоурума:</strong> г. Котлас, ул. Невского, д. 15 (вход со двора, 2 этаж)<br>
+        <strong>Режим работы:</strong> Пн–Сб с 10:00 до 19:00, Вс — выходной
+    </p>
+
+    <!-- Интерактивная карта Яндекс.Карт -->
+    <div style="border-radius: 12px; overflow: hidden; border: 1px solid #ffd1df; margin-top: 15px;">
+        <iframe src="https://yandex.ru" 
+                width="100%" 
+                height="350" 
+                frameborder="0" 
+                allowfullscreen="true" 
+                style="display: block;">
+        </iframe>
+    </div>
+</div>
+
+<?php include 'footer.php'; ?>
+
+
+
