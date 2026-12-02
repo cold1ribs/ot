@@ -9,6 +9,42 @@ about
 </div>
 
 
+Этап 1. Проектирование и заполнение базы данных
+
+Вам понадобятся две таблицы: users (на которую ссылается внешний ключ) и notes.
+
+1. SQL-запрос для создания таблиц
+
+sql
+CREATE TABLE users (
+    id INT PRIMARY KEY,
+    login VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE notes (
+    id VARCHAR(50) PRIMARY KEY, -- или INT, в примере на фото id строковый: "00001"
+    title VARCHAR(255) NOT NULL,
+    content TEXT,
+    id_user INT NOT NULL,
+    created_at DATE NOT NULL,
+    FOREIGN KEY (id_user) REFERENCES users(id)
+);
+Используйте код с осторожностью.
+
+2. Добавление тестовых данных (минимум 3–5 записей)
+
+sql
+INSERT INTO users (id, login) VALUES 
+(1, 'user25'),
+(2, 'alex_dev');
+
+INSERT INTO notes (id, title, content, id_user, created_at) VALUES
+('00001', 'Конференция ИТ', 'Содержимое заметки 1', 1, '2027-04-15'),
+('00002', 'План на неделю', 'Купить продукты и сдать отчет', 2, '2027-03-15'),
+('00003', 'Идеи для проекта', 'Сделать REST API для заметок', 1, '2027-05-01'),
+('00004', 'Список книг', 'Чистый код, Совершенный код', 2, '2027-05-10');
+Используйте код с осторожностью.
+
 
 
 using System;
